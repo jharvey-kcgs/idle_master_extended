@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
 [assembly: AssemblyTitle("Idle Master Extended")]
-[assembly: AssemblyDescription("https://github.com/JonasNilson/idle_master_extended")]
+[assembly: AssemblyDescription("https://github.com/jharvey-kcgs/idle_master_extended")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
 [assembly: AssemblyProduct("Idle Master Extended")]

@@ -709,7 +709,7 @@ namespace IdleMasterExtended
             webClient.Headers.Add("user-agent", "Idle Master Extended application");
             webClient.Encoding = Encoding.UTF8;
 
-            string jsonResponse = webClient.DownloadString("https://api.github.com/repos/JonasNilson/idle_master_extended/releases/latest");
+            string jsonResponse = webClient.DownloadString("https://api.github.com/repos/jharvey-kcgs/idle_master_extended/releases/latest");
             string githubReleaseTagKey = "tag_name";
 
             if (jsonResponse.Contains(githubReleaseTagKey))
@@ -962,7 +962,14 @@ namespace IdleMasterExtended
             lnkLatestRelease.Location = point;
 
             SetTheme();
-            GetLatestVersion();
+            try
+            {
+                GetLatestVersion();
+            }
+            catch (WebException ex)
+            {
+                Logger.Exception(ex, "frmMain -> frmMain_Load -> GetLatestVersion");
+            }
 
             //Prevent Sleep
             if (Settings.Default.NoSleep)
@@ -1113,7 +1120,7 @@ namespace IdleMasterExtended
         }
         private void changelogToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            Process.Start("https://github.com/JonasNilson/idle_master_extended/releases");
+            Process.Start("https://github.com/jharvey-kcgs/idle_master_extended/releases");
         }
 
         private void statisticsToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1217,7 +1224,7 @@ namespace IdleMasterExtended
 
         private void lnkLatestRelease_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            Process.Start("https://github.com/JonasNilson/idle_master_extended/releases");
+            Process.Start("https://github.com/jharvey-kcgs/idle_master_extended/releases");
         }
         #endregion
 
