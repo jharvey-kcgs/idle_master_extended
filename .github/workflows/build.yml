@@ -1,0 +1,22 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      # steam-idle goes first: the main app's post-build step copies steam-idle.exe
+      - name: Build steam-idle
+        run: msbuild "steam-idle Source\steam-idle.sln" /p:Configuration=Release "/p:Platform=Any CPU"
+      - name: Build Idle Master Extended
+        run: msbuild Source\IdleMasterExtended.sln /restore /p:Configuration=Release "/p:Platform=Any CPU"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IdleMasterExtended-1.11.0
+          path: Source\IdleMasterExtended\bin\Release\
+          if-no-files-found: error
