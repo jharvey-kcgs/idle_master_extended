@@ -417,16 +417,11 @@ namespace IdleMasterExtended
             GamesState.Visible = false;
             gameToolStripMenuItem.Enabled = true;
 
-            // Update game image
-            try
-            {
-                picApp.Load("http://cdn.akamai.steamstatic.com/steam/apps/" + CurrentBadge.StringId + "/header_292x136.jpg");
-                picApp.Visible = true;
-            }
-            catch (Exception ex)
-            {
-                Logger.Exception(ex, "frmMain -> StartIdle -> load pic, for id = " + CurrentBadge.AppId);
-            }
+            // Update game image (loads in the background so the window never freezes)
+            picApp.Image = null;
+            picApp.SizeMode = PictureBoxSizeMode.Zoom;
+            picApp.Visible = true;
+            LoadGameImageAsync(CurrentBadge);
 
             // Update label controls
             lblCurrentRemaining.Text = badge.RemainingCard == -1 ? "" : CurrentBadge.RemainingCard + " " + localization.strings.card_drops_remaining;
@@ -452,6 +447,40 @@ namespace IdleMasterExtended
 
             var scale = CreateGraphics().DpiY * 3.9;
             Height = Convert.ToInt32(scale);
+        }
+
+        private async void LoadGameImageAsync(Badge badge)
+        {
+            try
+            {
+                using (var client = new WebClient())
+                {
+                    byte[] data;
+                    try
+                    {
+                        // Address used by older games.
+                        data = await client.DownloadDataTaskAsync("https://cdn.akamai.steamstatic.com/steam/apps/" + badge.StringId + "/header_292x136.jpg");
+                    }
+                    catch (WebException)
+                    {
+                        // Newer games keep their art at a hashed path, so ask the store for it.
+                        var json = await client.DownloadStringTaskAsync("https://store.steampowered.com/api/appdetails?appids=" + badge.StringId + "&filters=basic");
+                        var match = Regex.Match(json, "\"header_image\":\"([^\"]+)\"");
+                        if (!match.Success)
+                            return;
+
+                        data = await client.DownloadDataTaskAsync(match.Groups[1].Value.Replace("\\/", "/"));
+                    }
+
+                    // The user may have moved to another game while this was downloading
+                    if (Equals(badge, CurrentBadge))
+                        picApp.Image = Image.FromStream(new MemoryStream(data));
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Exception(ex, "frmMain -> LoadGameImageAsync, for id = " + badge.AppId);
+            }
         }
 
         public void StartMultipleIdle()
